@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Interativo – Sistemas Inteligentes</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f4f4;
+        margin: 0;
+        padding: 0;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: auto;
+        background: #fff;
+        padding: 20px 40px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        margin-top: 30px;
+        border-radius: 10px;
+    }
+
+    h1, h2 {
+        text-align: center;
+        color: #333;
+    }
+
+    .question {
+        margin-bottom: 20px;
+        padding: 20px;
+        background: #e9e9e9;
+        border-radius: 8px;
+    }
+
+    .options button {
+        display: block;
+        width: 100%;
+        margin: 8px 0;
+        padding: 12px;
+        font-size: 16px;
+        cursor: pointer;
+        border-radius: 6px;
+        border: none;
+        transition: all 0.2s;
+        background: #007bff;
+        color: white;
+    }
+
+    .options button:hover {
+        background: #0056b3;
+    }
+
+    .feedback {
+        margin-top: 10px;
+        padding: 10px;
+        border-radius: 6px;
+        display: none;
+    }
+
+    .correct {
+        background: #c8e6c9;
+        border-left: 6px solid #2e7d32;
+    }
+
+    .incorrect {
+        background: #ffcdd2;
+        border-left: 6px solid #c62828;
+    }
+
+    /* Tela inicial */
+    #startScreen, #quizScreen, #resultScreen {
+        display: none;
+    }
+
+    #startBtn, #finishBtn, #restartBtn {
+        padding: 15px 25px;
+        background: #27ae60;
+        color: white;
+        font-size: 20px;
+        border: none;
+        cursor: pointer;
+        display: block;
+        margin: 30px auto;
+        border-radius: 8px;
+    }
+
+    #startBtn:hover, #finishBtn:hover, #restartBtn:hover {
+        background: #1e8449;
+    }
+
+    #resultScreen {
+        text-align: center;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- TELA DE START -->
+    <div id="startScreen">
+        <h1>Quiz Interativo – Sistemas Inteligentes</h1>
+        <p style="text-align:center; font-size:18px;">
+            Clique no botão abaixo para iniciar o quiz.
+        </p>
+        <button id="startBtn" onclick="iniciarQuiz()">Iniciar Quiz</button>
+    </div>
+
+    <!-- TELA DO QUIZ -->
+    <div id="quizScreen">
+        <h1>Quiz – Sistemas Inteligentes</h1>
+        <div id="quiz"></div>
+
+        <!-- Botão FINALIZAR -->
+        <button id="finishBtn" onclick="finalizarQuiz()">Finalizar Quiz</button>
+    </div>
+
+    <!-- TELA DE RESULTADOS -->
+    <div id="resultScreen">
+        <h2>Resultado Final</h2>
+        <p id="pontuacao"></p>
+        <button id="restartBtn" onclick="reiniciar()">Reiniciar Quiz</button>
+    </div>
+
+</div>
+
+<script>
+const perguntas = [
+    {
+        enunciado: "1. O que são sistemas inteligentes?",
+        alternativas: [
+            { texto: "Sistemas capazes de aprender, raciocinar e tomar decisões com base em dados.", correta: true,
+              explicacao: "Correto! Sistemas inteligentes utilizam IA para aprender e tomar decisões." },
+            { texto: "Programas que executam tarefas repetitivas sem capacidade de adaptação.", correta: false,
+              explicacao: "Incorreto. Isso descreve automação tradicional, não inteligência." },
+            { texto: "Máquinas que funcionam exclusivamente por comandos manuais.", correta: false,
+              explicacao: "Incorreto. Sistemas inteligentes são autônomos." },
+            { texto: "Apenas robôs físicos com sensores e atuadores.", correta: false,
+              explicacao: "Incorreto. Muitos sistemas inteligentes são softwares." }
+        ]
+    },
+
+    {
+        enunciado: "2. Diferença entre AGI e ANI:",
+        alternativas: [
+            { texto: "AGI resolve uma única tarefa e ANI resolve todas.", correta: false,
+              explicacao: "Incorreto. A afirmação está invertida." },
+            { texto: "AGI é ampla como a inteligência humana; ANI é especializada.", correta: true,
+              explicacao: "Correto! AGI seria geral e ANI é a IA atual." },
+            { texto: "ANI é mais avançada que AGI.", correta: false,
+              explicacao: "Incorreto. AGI seria mais avançada." },
+            { texto: "Ambas possuem capacidades ilimitadas.", correta: false,
+              explicacao: "Incorreto. Nenhuma possui capacidades ilimitadas." }
+        ]
+    },
+
+    {
+        enunciado: "3. Como a IA é aplicada em sistemas de recomendação?",
+        alternativas: [
+            { texto: "Analisando padrões para sugerir conteúdo relevante.", correta: true,
+              explicacao: "Correto! Recomendadores usam IA para personalização." },
+            { texto: "Mostrando recomendações aleatórias.", correta: false,
+              explicacao: "Incorreto. Isso não usa IA." },
+            { texto: "Baseando-se apenas nos filmes mais populares.", correta: false,
+              explicacao: "Incorreto. É apenas um fator." },
+            { texto: "Por operadores humanos selecionando conteúdos.", correta: false,
+              explicacao: "Incorreto. O processo é automatizado." }
+        ]
+    },
+
+    {
+        enunciado: "4. Utilidade da Alexa:",
+        alternativas: [
+            { texto: "Apenas toca músicas.", correta: false,
+              explicacao: "Incorreto. É apenas uma das funções." },
+            { texto: "Automatiza a casa, controla dispositivos e responde perguntas.", correta: true,
+              explicacao: "Correto! Alexa integra múltiplas funções." },
+            { texto: "Funciona apenas como despertador.", correta: false,
+              explicacao: "Incorreto. É muito mais completa." },
+            { texto: "Realiza tarefas manuais na casa.", correta: false,
+              explicacao: "Incorreto. Alexa não tem ação física." }
+        ]
+    },
+
+    {
+        enunciado: "5. Como Siri usa PLN?",
+        alternativas: [
+            { texto: "Converte fala em texto e interpreta comandos.", correta: true,
+              explicacao: "Correto! Isso é PLN." },
+            { texto: "Apenas reproduz áudios pré-gravados.", correta: false,
+              explicacao: "Incorreto. Ela interpreta intenção." },
+            { texto: "Responde apenas matemática.", correta: false,
+              explicacao: "Incorreto. Ela responde diversos temas." },
+            { texto: "Usa apenas dados offline.", correta: false,
+              explicacao: "Incorreto. Muitas funções dependem da nuvem." }
+        ]
+    },
+
+    {
+        enunciado: "6. IA em filmes vs realidade:",
+        alternativas: [
+            { texto: "Nos filmes, a IA é sempre menos capaz.", correta: false,
+              explicacao: "Incorreto. Geralmente é retratada como superior." },
+            { texto: "Filmes mostram IAs conscientes; realidade é limitada.", correta: true,
+              explicacao: "Correto! IA real é especializada e sem emoções." },
+            { texto: "IA real é igual à dos filmes.", correta: false,
+              explicacao: "Incorreto. Há grande diferença." },
+            { texto: "Filmes mostram só IA doméstica.", correta: false,
+              explicacao: "Incorreto. Exploram vários cenários." }
+        ]
+    },
+
+    {
+        enunciado: "7. Aplicações da IA:",
+        alternativas: [
+            { texto: "Só existe no entretenimento.", correta: false,
+              explicacao: "Incorreto. IA está em muitas áreas." },
+            { texto: "Atua em saúde, buscas, entretenimento e automação; desafios incluem privacidade.", correta: true,
+              explicacao: "Correto! Há benefícios e desafios." },
+            { texto: "Só faz tarefas repetitivas.", correta: false,
+              explicacao: "Incorreto. Atua em decisões complexas." },
+            { texto: "Só impacta a medicina.", correta: false,
+              explicacao: "Incorreto. Impacto é amplo." }
+        ]
+    },
+
+    {
+        enunciado: "8. Impacto das casas inteligentes:",
+        alternativas: [
+            { texto: "Não há benefícios.", correta: false,
+              explicacao: "Incorreto. Há muitos benefícios." },
+            { texto: "Traz conforto, segurança e economia; desafios: custo e privacidade.", correta: true,
+              explicacao: "Correto! Há vantagens e desafios." },
+            { texto: "Só funciona para especialistas.", correta: false,
+              explicacao: "Incorreto. Sistemas são acessíveis." },
+            { texto: "Elimina falhas humanas.", correta: false,
+              explicacao: "Incorreto. Nenhum sistema é perfeito." }
+        ]
+    }
+];
+
+// =======================
+// VARIÁVEIS DE CONTROLE
+// =======================
+let pontuacao = 0;
+let quizIniciado = false;
+
+// =======================
+// TELA INICIAL
+// =======================
+function iniciarQuiz() {
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("quizScreen").style.display = "block";
+    gerarQuiz();
+    quizIniciado = true;
+}
+
+// =======================
+// GERAR QUIZ
+// =======================
+function gerarQuiz() {
+    const quizDiv = document.getElementById("quiz");
+    quizDiv.innerHTML = "";
+
+    perguntas.forEach((p, index) => {
+        const div = document.createElement("div");
+        div.className = "question";
+
+        let html = `<h3>${p.enunciado}</h3><div class="options">`;
+
+        p.alternativas.forEach((alt, i) => {
+            html += `
+                <button onclick="responder(${index}, ${i}, this)">
+                    ${alt.texto}
+                </button>
+            `;
+        });
+
+        html += `</div><div id="feedback-${index}" class="feedback"></div>`;
+
+        div.innerHTML = html;
+        quizDiv.appendChild(div);
+    });
+}
+
+// =======================
+// RESPONDER PERGUNTA
+// =======================
+function responder(numPergunta, numAlternativa, botao) {
+    const p = perguntas[numPergunta];
+    const alternativa = p.alternativas[numAlternativa];
+    const feedbackDiv = document.getElementById(`feedback-${numPergunta}`);
+
+    const botoes = botao.parentNode.querySelectorAll("button");
+    botoes.forEach(b => b.disabled = true);
+
+    if (alternativa.correta) {
+        pontuacao++;
+        feedbackDiv.className = "feedback correct";
+        feedbackDiv.innerHTML = "<strong>✔ Resposta correta!</strong><br>" + alternativa.explicacao;
+    } else {
+        feedbackDiv.className = "feedback incorrect";
+        feedbackDiv.innerHTML = "<strong>✘ Resposta incorreta.</strong><br>" + alternativa.explicacao;
+    }
+
+    feedbackDiv.style.display = "block";
+}
+
+// =======================
+// FINALIZAR QUIZ
+// =======================
+function finalizarQuiz() {
+    if (!quizIniciado) return;
+
+    document.getElementById("quizScreen").style.display = "none";
+    document.getElementById("resultScreen").style.display = "block";
+
+    document.getElementById("pontuacao").innerHTML =
+        `Você acertou <strong>${pontuacao}</strong> de <strong>${perguntas.length}</strong> perguntas.`;
+}
+
+// =======================
+// REINICIAR
+// =======================
+function reiniciar() {
+    pontuacao = 0;
+    quizIniciado = false;
+
+    document.getElementById("resultScreen").style.display = "none";
+    document.getElementById("startScreen").style.display = "block";
+}
+
+window.onload = () => {
+    document.getElementById("startScreen").style.display = "block";
+};
+</script>
+
+</body>
+</html>
